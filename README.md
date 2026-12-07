@@ -2,104 +2,138 @@
 
 **Your Documents. One Intelligent Assistant.**
 
-An AI-powered document intelligence platform using Retrieval-Augmented Generation (RAG), LLMs, embeddings, semantic search, FastAPI, React, and vector databases.
+IntelliDocs AI is a full-stack Retrieval-Augmented Generation (RAG) document assistant that lets authenticated users upload PDF and TXT documents, inspect token-aware extracted chunks, and ask grounded questions answered strictly from their own files with verifiable source citations and persistent conversation memory.
 
-## Current Project Status
+---
 
-- **Phase 1 — Project Foundation (Verified):** Monorepo structure, Python FastAPI backend with configuration validation and `GET /health`, React + TypeScript + Vite frontend connected to the backend, environment templates, and standalone root `index.html` entry shell.
-- **Phase 2 — Database & Authentication (Verified):** PostgreSQL 17 local instance (`intellidocs`), SQLAlchemy ORM (`users`, `documents`, `conversations`, `messages`), Alembic migrations (`0001_initial_schema`), Argon2id password hashing, JWT authentication, and `/api/auth/register`, `/api/auth/login`, `/api/auth/me`.
-- **Phase 3 — Document Processing (Verified):** Protected PDF & TXT upload (`POST /api/documents/upload`), content & size validation, SHA-256 per-user deduplication, 1-based PDF page extraction (PyMuPDF with pure-Python `pypdf` fallback for Windows Application Control compatibility), TXT encoding handling, text cleaning, token-aware chunking (`tiktoken` `cl100k_base`, 500 tokens / 100 overlap), PostgreSQL status tracking (`pending` → `processing` → `completed` / `failed`), document listing/inspection/deletion, and strict cross-user ownership isolation.
-- **Phase 4 — Embeddings & Vector Database (Verified with Mocked OpenAI / Live ChromaDB & PostgreSQL):** Batch OpenAI `text-embedding-3-small` embedding service with retry/validation, persistent ChromaDB (`intellidocs_chunks`, cosine HNSW), vector sync & safe deletion cleanup, user-isolated `POST /api/retrieval/search` and `GET /api/retrieval/stats`.
-- **Phase 5 — Complete RAG Pipeline (Verified):** End-to-end grounded Q&A (`POST /api/chat`) and conversation history (`GET/POST/DELETE /api/conversations`), bounded context construction, prompt-injection delimiters, OpenAI Responses API & Gemini support with token/cost tracking, verified source citations (`page_number: null` for TXT, 1-based for PDF), empty-context refusal, and atomic PostgreSQL message persistence.
-- **Phase 6 — Complete React Application (Verified):** Full React + TypeScript + Vite SaaS workspace (`Dashboard`, `Documents`, `Chat`, `Settings`, `Login`, `Register`) with React Context JWT auth, centralized Fetch error/timeout handling, compact deduplicated file citations linking to `/documents?doc=<id>`, responsive navigation, and obsidian/crimson video UI styling.
-- **Phase 7 — Standalone Landing Page (Verified):** Self-contained root [index.html](index.html) preserving the 3-canvas `--s` scaling architecture (`1505×700`, `900×1200`, `430×620`), synchronized CloudFront background video, exact `#grade`/`#grade2` SVG LUT filters, WAAPI entrance choreography, mobile burger accordions, reduced-motion support, and direct links to the React app.
-- **Phase 8 — Evaluation & Comprehensive Testing (Completed):** 55-question traceable dataset (`evaluation/questions.json`) with 5 sample corpus files (TXT + 3-page PDF), Recall@1/3/5, Precision@K, MRR, context relevance, strict citation verification, deterministic & optional decoupled LLM judge answer evaluation, latency/cost tracking, admin-protected `/api/evaluation/run` & `/api/evaluation/results` endpoints (`is_admin` migration `0002`), security/isolation audit tests, and expanded frontend/backend test suites.
-- **Phase 9 — Production Deployment Preparation (Code & Config Ready; Awaiting User Platform Setup):** Added Supabase PostgreSQL connection pooling/SSL support (`prepare_threshold=None`), private Supabase Storage backend (`backend/app/services/storage_service.py`), Supabase `pgvector` store (`backend/app/services/pgvector_store.py` + migration `0003`), Render blueprint (`render.yaml`, `backend/.python-version`), Vercel routing (`vercel.json`, `frontend/vercel.json`), configurable landing-page `APP_URL`, and `docs/deployment.md`.
+## Live Deployment
+
+- **Web Application:** https://intellidocs-ai-eight.vercel.app
+- **Backend API & Swagger Docs:** https://intellidocs-ai-backend-etd9.onrender.com/docs
+- **Backend Health Endpoint:** https://intellidocs-ai-backend-etd9.onrender.com/health
+
+
+---
+
+## Visual Preview
+
+### Workspace Dashboard
+![IntelliDocs AI Dashboard](screenshots/app-dashboard-1440x820.png)
+
+### Authentication Stage
+![IntelliDocs AI Sign In](screenshots/app-login-1440x820.png)
+
+### Standalone Landing Page (`index.html`)
+![IntelliDocs AI Landing Page](screenshots/landing-desktop-1505x700.png)
+
+---
+
+## What IntelliDocs AI Does
+
+- **Document Ingestion & Validation:** Accepts `.pdf` and `.txt` files (up to 20 MB by default), validates actual file content headers (`%PDF-`) and encoding (`UTF-8` / `cp1252`), blocks path-traversal filenames, and prevents duplicate re-indexing per user via SHA-256 hashing.
+- **1-Based Page Extraction & Chunking:** Extracts PDF text with 1-based page numbers via PyMuPDF (with pure-Python `pypdf` fallback), cleans whitespace/control characters, and splits content using `tiktoken` (`cl100k_base`) into 500-token chunks with 100-token overlap.
+- **Grounded Semantic Retrieval & Citations:** Embeds queries and retrieves top-K relevant chunks filtered strictly by authenticated `user_id` and optional selected `document_ids`. Wraps retrieved text in `<UNTRUSTED_RETRIEVED_CONTEXT>` delimiters to mitigate prompt injection, refuses to answer when context is insufficient, and maps every answer back to compact clickable source links (`Page N` for PDFs, `null` / no page number for TXT).
+- **Persistent Multi-Conversation Workspace:** Saves conversation threads and cited message histories atomically in PostgreSQL, allowing users to revisit prior Q&A sessions or delete documents alongside their stored vectors and file artifacts.
+- **Built-In RAG Evaluation Suite:** Benchmarks retrieval (`Recall@1/3/5`, `Precision@K`, `MRR`, `Context Relevance`), deterministic faithfulness/relevance/refusal accuracy, strict chunk-level citation provenance, latency breakdown, and provider-reported token cost across a traceable 55-question corpus.
+
+---
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend App** | React 18, TypeScript, Vite, React Router, Lucide Icons, Custom CSS Design System |
+| **Standalone Landing Page** | Self-contained HTML/CSS/WAAPI choreography (`index.html`) with SVG LUT video grading |
+| **Backend API** | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, Uvicorn |
+| **Authentication & Security** | Argon2id password hashing, JWT Bearer auth, per-user DB/vector isolation, admin-gated evaluation endpoints |
+| **Databases & File Storage** | PostgreSQL (Local / Supabase), Private Supabase Storage (`STORAGE_BACKEND=supabase`), ChromaDB (local dev) & Supabase `pgvector` (production) |
+| **AI Providers** | Configurable OpenAI (`text-embedding-3-small`, Responses API) or Google Gemini (`gemini-embedding-001`, `gemini-3.5-flash-lite`) |
+| **Hosting** | Vercel Hobby (Frontend), Render Free Web Service (Backend), Supabase Free Tier (Postgres, Storage, pgvector) |
+
+---
 
 ## Documentation
 
 - **System Architecture & Security:** [docs/architecture.md](docs/architecture.md)
-- **REST API Reference:** [docs/api.md](docs/api.md) (or interactive Swagger UI at `http://127.0.0.1:8000/docs`)
+- **REST API Reference:** [docs/api.md](docs/api.md) (or interactive Swagger UI at `/docs`)
 - **RAG Pipeline Guide:** [docs/rag-pipeline.md](docs/rag-pipeline.md)
 - **RAG Evaluation Guide:** [docs/evaluation.md](docs/evaluation.md)
 - **Testing Guide:** [docs/testing.md](docs/testing.md)
 - **Production Deployment Guide (Render + Vercel + Supabase):** [docs/deployment.md](docs/deployment.md)
 
-## Document Ingestion Pipeline
+---
 
-See [docs/architecture.md](docs/architecture.md) for the full ingestion diagram and security model:
-
-1. **Validation & Hashing:** Extension check (`.pdf`, `.txt`), 20 MB size limit, `%PDF-` magic-header / binary-byte check, path-traversal sanitization, and SHA-256 digest.
-2. **Deduplication & Metadata:** Per-user SHA-256 lookup in PostgreSQL `documents`; new files track status `pending` → `processing` → `completed` (or `failed`).
-3. **Extraction & Cleaning:** 1-based page extraction via PyMuPDF (falling back to `pypdf` when OS policy blocks native `.pyd` DLLs) and UTF-8/`cp1252` TXT decoding, followed by whitespace/control-character normalization preserving paragraphs.
-4. **Token-Aware Chunking:** `tiktoken` (`cl100k_base`) splitting into ~500-token windows with 100-token overlap while preserving `document_id`, `user_id`, `filename`, `page_number`, `chunk_index`, and `chunk_id`.
-
-## Monorepo Structure
+## Repository Structure
 
 ```text
 intellidocs-ai/
-├── index.html          # Standalone landing-page entry point
-├── frontend/           # React + TypeScript + Vite application
-├── backend/            # FastAPI + Python 3.12 backend
-├── evaluation/         # RAG evaluation scripts and datasets
-├── docs/               # Architecture, API, and RAG documentation
-├── screenshots/        # Verified UI screenshots
-├── .env.example        # Environment variable template
+├── index.html          # Standalone HTML/CSS/WAAPI landing page
+├── render.yaml         # Render Free Web Service blueprint
+├── vercel.json         # Root Vercel static hosting configuration
+├── frontend/           # React + TypeScript + Vite application (+ frontend/vercel.json)
+├── backend/            # FastAPI backend, SQLAlchemy models, Alembic migrations & pytest suite
+├── evaluation/         # 55-question corpus, retrieval/answer/citation evaluators & JSON/CSV reports
+├── docs/               # Architecture, API, RAG, evaluation, testing & deployment guides
+├── screenshots/        # Verified landing page and workspace screenshots
+├── .env.example        # Environment variable template (no secrets)
 ├── .gitignore
 └── LICENSE
 ```
 
-## Quick Start (Phase 2)
+---
 
-### 1. Environment Setup
+## Local Development Setup
 
-Copy `.env.example` to `.env` in the repository root and customize values if needed:
+### 1. Environment Variables
+Copy `.env.example` to `.env` in the repository root and configure your database URL and AI provider credentials (`OPENAI_API_KEY` or `GEMINI_API_KEY`):
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-### 2. PostgreSQL 17 (Local Windows Instance)
-
-Start PostgreSQL 17 (installed under `%LOCALAPPDATA%\PostgreSQL`) and apply migrations:
+### 2. PostgreSQL & Migrations
+Start PostgreSQL and apply Alembic migrations:
 
 ```powershell
-& "$env:LOCALAPPDATA\PostgreSQL\pgsql\bin\pg_ctl.exe" -D "$env:LOCALAPPDATA\PostgreSQL\data17" -l "$env:LOCALAPPDATA\PostgreSQL\postgresql17.log" -o "-p 5432" start
 cd backend
 .\venv\Scripts\python.exe -m alembic upgrade head
 ```
 
-### 3. Backend (FastAPI)
+### 3. Run the Backend (FastAPI)
 
 ```powershell
 cd backend
 .\venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Verify health endpoint: `GET http://127.0.0.1:8000/health` (confirm `checks.database == "ok"`).
+Verify readiness at `http://127.0.0.1:8000/health` and Swagger docs at `http://127.0.0.1:8000/docs`.
 
-### 4. Frontend (React + Vite)
+### 4. Run the Frontend (React + Vite)
 
 ```powershell
 cd frontend
+npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser (or serve root `index.html` on `http://127.0.0.1:8080/index.html`).
+Open `http://localhost:5173` in your browser (or serve root `index.html` on `http://127.0.0.1:8080/index.html` via `python -m http.server 8080`).
 
-## Running Tests & RAG Evaluation
+---
+
+## Running Tests & Evaluation
 
 ```powershell
-# Backend tests (unit + security + evaluation API)
+# Backend unit, security, deployment adapter & evaluation API tests
 cd backend
 .\venv\Scripts\python.exe -m pytest -v
 
-# Frontend unit tests & production build
-cd frontend
+# Frontend unit tests & TypeScript/Vite production build
+cd ..\frontend
 npm test
 npm run build
 
-# Phase 8 RAG Evaluation (from repo root)
+# Offline deterministic retrieval benchmark or live provider RAG evaluation (from repo root)
+cd ..
 .\backend\venv\Scripts\python.exe evaluation\evaluate.py --mode deterministic
 .\backend\venv\Scripts\python.exe evaluation\evaluate.py --mode live
 ```
