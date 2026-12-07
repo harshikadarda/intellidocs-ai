@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: intellidocs-ai-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: AI_PROVIDER
+        value: gemini
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: VECTOR_STORE_BACKEND
+        value: pgvector
+      - key: PGVECTOR_TABLE_NAME
+        value: document_vectors
+      - key: DB_SSL_MODE
+        value: require
+      - key: SUPABASE_STORAGE_BUCKET
+        value: intellidocs-documents
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: LANDING_PAGE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
