@@ -1,0 +1,7 @@
+{
+  "evaluated_questions": 50,
+  "citation_structural_accuracy": 1.0,
+  "citation_all_checks_pass_rate": 0.98,
+  "ground_truth_document_hit_rate": 0.98,
+  "ground_truth_pdf_page_hit_rate": 1.0
+}

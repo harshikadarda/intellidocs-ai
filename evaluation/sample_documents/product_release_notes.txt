@@ -1,0 +1,16 @@
+INTELLIDOCS AI — PRODUCT DOCUMENTATION & RELEASE NOTES (VERSION 2.4)
+
+1. Supported File Formats & Upload Limits
+IntelliDocs AI supports PDF (.pdf) and plain text (.txt) document ingestion. Maximum single-file upload size is 20 MB by default (configurable up to 200 MB in enterprise deployments). Scanned image-only PDFs without an embedded text layer require external OCR preprocessing prior to upload. Duplicate uploads by the same user are detected via SHA-256 content hashing so identical files are not redundantly re-embedded.
+
+2. Text Extraction, Cleaning & Chunking Specifications
+Uploaded PDFs preserve 1-based page numbers on every extracted chunk so source citations map back to the exact page. Plain text (.txt) documents do not have physical pagination and return page_number as null in API citations. Extracted text is cleaned of null bytes and excessive whitespace before splitting via tiktoken cl100k_base tokenization into 500-token chunks with a 100-token overlap window.
+
+3. Vector Storage, Retrieval & Ownership Isolation
+Document chunk vectors are stored in ChromaDB using cosine HNSW indexing (cosine similarity = 1.0 - cosine distance). Every vector query enforces mandatory user_id metadata filtering at the ChromaDB lookup layer, plus optional selected-document filtering verified against PostgreSQL ownership records. Default Top K retrieval returns 5 chunks (configurable from 1 to 50) with an optional similarity threshold between 0.0 and 1.0.
+
+4. API Plans & Rate Limits (Release 2.4)
+Starter Tier: Up to 50 documents per workspace, 250 chat queries per day, maximum Top K of 5.
+Pro Tier: Up to 1,000 documents per workspace, 5,000 chat queries per day, maximum Top K of 20.
+Enterprise Tier: Unlimited workspaces, custom dedicated Chroma/pgvector cluster, 25,000 chat queries per day, and custom SLA response guarantees.
+API endpoints enforce standard JWT Bearer authentication with 30-minute access token lifetimes by default.

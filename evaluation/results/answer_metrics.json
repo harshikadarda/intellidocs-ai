@@ -1,0 +1,10 @@
+{
+  "llm_execution_status": "live_gemini:gemini-3.5-flash-lite",
+  "questions_with_evaluated_answers": 50,
+  "questions_skipped_no_llm": 0,
+  "faithfulness": 0.871,
+  "answer_relevance": 0.8642,
+  "context_utilization": 0.9083,
+  "unanswerable_refusal_accuracy": 0.8333,
+  "notes": "Deterministic claim/fact grounding (plus optional LLM judge when enabled)."
+}

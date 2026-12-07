@@ -1,0 +1,20 @@
+NORTHSTAR SYSTEMS — INFORMATION SECURITY & COMPLIANCE POLICY (SEC-2026)
+
+1. Identity, Authentication & Access Control
+All workforce accounts must enforce phishing-resistant Multi-Factor Authentication (MFA) using FIDO2 hardware keys or approved passkeys; SMS-based one-time codes are strictly prohibited. User session idle timeouts are capped at 30 minutes for administrative consoles and 12 hours for standard internal applications. Privileged administrative access uses just-in-time elevation expiring automatically after 4 hours. Passwordless authentication is preferred; where passwords remain necessary for legacy systems, minimum length is 14 characters and rotation is triggered immediately upon suspected compromise.
+
+2. Data Classification & Encryption Standards
+Corporate data is categorized into four tiers: Public, Internal, Confidential, and Restricted. Customer uploaded documents and personally identifiable information (PII) are classified as Confidential or Restricted.
+All data in transit must use TLS 1.3 (or TLS 1.2 minimum with forward-secret ciphers; SSLv3, TLS 1.0, and TLS 1.1 are banned). Data at rest in PostgreSQL, object storage, and vector databases must use AES-256 encryption with keys managed by KMS and rotated automatically every 90 days.
+
+3. Security Vulnerability Remediation SLAs
+Critical vulnerabilities (CVSS score 9.0 to 10.0) must be patched or mitigated within 24 hours of discovery.
+High vulnerabilities (CVSS score 7.0 to 8.9) must be resolved within 7 calendar days.
+Medium vulnerabilities (CVSS score 4.0 to 6.9) must be resolved within 30 calendar days.
+Low vulnerabilities (CVSS score below 4.0) are tracked for remediation within 90 calendar days.
+
+4. Audit Logging & Data Retention
+Security audit logs covering authentication events, role escalations, document access, and vector deletions must be retained immutably for 365 days in append-only storage. When a customer deletes a document or closes their account, source files, chunk records, and vector embeddings must be purged from active storage within 24 hours and from encrypted backups within 30 days.
+
+5. Prompt Injection & Untrusted Document Handling
+Uploaded user documents are strictly classified as untrusted input data. Retrieval-Augmented Generation pipelines must wrap retrieved text inside explicit boundary delimiters and prohibit retrieved text from overriding system prompts, leaking secrets, or altering user ownership filters.

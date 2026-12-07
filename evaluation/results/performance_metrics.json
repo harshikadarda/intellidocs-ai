@@ -1,0 +1,50 @@
+{
+  "average_query_embedding_ms": 873.1198,
+  "average_vector_retrieval_ms": 3.0779,
+  "average_llm_generation_ms": 1427.0873,
+  "average_total_response_ms": 2989.5705,
+  "p95_total_response_ms": 9108.2588,
+  "token_usage_status": "provider_reported",
+  "total_input_tokens": 118482,
+  "total_output_tokens": 4193,
+  "total_tokens": 122675,
+  "cost_status": "estimated_from_configured_pricing",
+  "total_estimated_cost_usd": 0.01014402,
+  "pricing_table_usd_per_1m": {
+    "gpt-4o-mini": {
+      "input_per_1m_usd": 0.15,
+      "output_per_1m_usd": 0.6,
+      "source": "settings_env"
+    },
+    "gpt-4o": {
+      "input_per_1m_usd": 2.5,
+      "output_per_1m_usd": 10.0,
+      "source": "configured_estimate"
+    },
+    "text-embedding-3-small": {
+      "input_per_1m_usd": 0.02,
+      "output_per_1m_usd": 0.0,
+      "source": "configured_estimate"
+    },
+    "text-embedding-3-large": {
+      "input_per_1m_usd": 0.13,
+      "output_per_1m_usd": 0.0,
+      "source": "configured_estimate"
+    },
+    "gemini-3.5-flash-lite": {
+      "input_per_1m_usd": 0.075,
+      "output_per_1m_usd": 0.3,
+      "source": "configured_estimate"
+    },
+    "gemini-2.5-flash": {
+      "input_per_1m_usd": 0.15,
+      "output_per_1m_usd": 0.6,
+      "source": "configured_estimate"
+    },
+    "gemini-embedding-001": {
+      "input_per_1m_usd": 0.0,
+      "output_per_1m_usd": 0.0,
+      "source": "free_tier_or_unbilled_estimate"
+    }
+  }
+}

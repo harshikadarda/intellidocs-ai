@@ -1,0 +1,18 @@
+NORTHSTAR SYSTEMS — ENGINEERING & OPERATIONS HANDBOOK (REV 4.2)
+
+1. Version Control & Pull Request Workflow
+All production repositories follow trunk-based development targeting the main branch. Direct pushes to main are disabled via branch protection rules. Every pull request requires at least 2 approving reviews from code owners, zero unresolved review comments, and 100% passing continuous integration checks. Reviewers are expected to complete initial pull request feedback within 1 business day (8 business hours).
+
+2. Automated Testing & Coverage Thresholds
+Pull requests must maintain a minimum unit test line coverage of 85% across backend Python modules and 80% across TypeScript frontend modules. End-to-end integration tests run nightly at 02:00 UTC against the staging cluster. Production deployments require green canary verification lasting at least 15 minutes before full traffic shift.
+
+3. Incident Severity Classification & Response SLAs
+Severity 1 (SEV-1): Complete production outage, data loss risk, or active security breach. Acknowledgment SLA is 10 minutes, customer status update cadence is every 30 minutes, and postmortem publication is required within 48 hours of resolution.
+Severity 2 (SEV-2): Major feature degradation affecting over 15% of active users with no clean workaround. Acknowledgment SLA is 30 minutes, update cadence is every 2 hours, and postmortem is required within 5 business days.
+Severity 3 (SEV-3): Minor defect or localized degradation with a documented workaround. Acknowledgment SLA is 4 business hours during normal weekday coverage (09:00 to 18:00 local hub time).
+
+4. On-Call Rotation & Escalation
+Primary and secondary on-call rotations run on weekly cycles starting Tuesday at 10:00 UTC. Engineers must complete at least 60 days of onboarding before joining the primary on-call schedule. If a primary responder does not acknowledge a SEV-1 page within 10 minutes, PagerDuty automatically escalates the alert to the secondary responder and the Engineering Manager on duty.
+
+5. API Versioning & Deprecation Policy
+Public REST endpoints follow URI major versioning (/api/v1, /api/v2). Breaking schema changes require a minimum 180-day deprecation notice communicated via release notes and the Sunset HTTP response header. Non-breaking additive JSON fields may be introduced in minor releases without a version bump.

@@ -1,0 +1,15 @@
+{
+  "measurement_type": "measured_from_vector_store",
+  "embedding_provider_mode": "live_gemini:gemini-embedding-001",
+  "top_k": 5,
+  "similarity_threshold": null,
+  "answerable_questions": 49,
+  "unanswerable_questions": 6,
+  "retrieval_success_rate_at_k": 0.9796,
+  "recall_at_1": 0.8299,
+  "recall_at_3": 0.9626,
+  "recall_at_5": 0.9796,
+  "precision_at_k": 0.2449,
+  "mrr": 0.9592,
+  "context_relevance": 0.5492
+}
