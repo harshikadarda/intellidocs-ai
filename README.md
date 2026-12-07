@@ -13,20 +13,6 @@ IntelliDocs AI is a full-stack Retrieval-Augmented Generation (RAG) document ass
 - **Backend Health Endpoint:** https://intellidocs-ai-backend-etd9.onrender.com/health
 
 
----
-
-## Visual Preview
-
-### Workspace Dashboard
-![IntelliDocs AI Dashboard](screenshots/app-dashboard-1440x820.png)
-
-### Authentication Stage
-![IntelliDocs AI Sign In](screenshots/app-login-1440x820.png)
-
-### Standalone Landing Page (`index.html`)
-![IntelliDocs AI Landing Page](screenshots/landing-desktop-1505x700.png)
-
----
 
 ## What IntelliDocs AI Does
 
